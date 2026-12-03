@@ -3,6 +3,8 @@
 把 [RandomForeseer（随机数预测）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747531952) 的"预知随机结果"能力，
 接到 [尖塔：琐事（STS2_Things）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944) 新增的卡牌、药水、事件与小游戏上。
 
+steam：https://steamcommunity.com/sharedfiles/filedetails/?id=3850105158
+
 > 这是一个**兼容补丁**，只承担"桥"的职责：把尖塔琐事的随机语义翻译成随机数预测模组（或游戏本体）已有的调用。
 > 代码AI成分100%，包括本md的大部分在内都由ai编写，我只负责了测试、纠错、提供实现思路，可能会有很多冗余问题。
 
