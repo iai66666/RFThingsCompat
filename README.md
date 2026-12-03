@@ -1,5 +1,7 @@
 # 随机数预测：尖塔琐事兼容（RFThingsCompat）
 
+ 中文 | [English](README.en.md)
+
 把 [RandomForeseer（随机数预测）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747531952) 的"预知随机结果"能力，
 接到 [尖塔：琐事（STS2_Things）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944) 新增的卡牌、药水、事件与小游戏上。
 
