@@ -81,7 +81,7 @@ RandomForeseer 只对原版内容做预测。
 
 - [RandomForeseer（随机数预测）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747531952)：本模组的预测能力全部建立在它的实现之上
 - [尖塔：琐事（STS2_Things）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944)：被兼容的内容来源
-- RitsuLib、BaseLib：模组加载与框架支持
+- [RitsuLib](https://steamcommunity.com/workshop/filedetails/?id=3747602295)、[BaseLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127)：模组加载与框架支持
 - [一个直接交给 ai就可以开始制作《杀戮尖塔2》模组的工作区。](https://steamcommunity.com/sharedfiles/filedetails/?id=3813511203)使用了该模组提供的agent工作区
 
 ## 许可
