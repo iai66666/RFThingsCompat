@@ -1,5 +1,7 @@
 # Random Foreseer: STS2_Things Compatibility (RFThingsCompat)
 
+[中文](READNE.md) | English
+
 Bridges the "foresee the random outcome" capability of [RandomForeseer](https://steamcommunity.com/sharedfiles/filedetails/?id=3747531952)
 into the cards, potions, events and mini-games added by [尖塔：琐事 (STS2_Things)](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944).
 
