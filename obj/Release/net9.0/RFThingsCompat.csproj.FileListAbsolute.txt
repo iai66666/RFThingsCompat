@@ -1,0 +1,12 @@
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\bin\Release\net9.0\RFThingsCompat.deps.json
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\bin\Release\net9.0\RFThingsCompat.dll
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\bin\Release\net9.0\RFThingsCompat.pdb
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\obj\Release\net9.0\RFThingsCompat.csproj.AssemblyReference.cache
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\obj\Release\net9.0\RFThingsCompat.GeneratedMSBuildEditorConfig.editorconfig
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\obj\Release\net9.0\RFThingsCompat.AssemblyInfoInputs.cache
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\obj\Release\net9.0\RFThingsCompat.AssemblyInfo.cs
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\obj\Release\net9.0\RFThingsCompat.csproj.CoreCompileInputs.cache
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\obj\Release\net9.0\RFThingsCompat.dll
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\obj\Release\net9.0\refint\RFThingsCompat.dll
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\obj\Release\net9.0\RFThingsCompat.pdb
+D:\all\项目\杀戮尖塔2模组开发专用工作区\09-用户项目区\RFThingsCompat\dist\GitHub-repo\obj\Release\net9.0\ref\RFThingsCompat.dll

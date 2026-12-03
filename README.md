@@ -1,2 +1,88 @@
-# RFThingsCompat
-这是一个STS2模组，把 RandomForeseer（随机数预测） 的"预知随机结果"能力， 接到 尖塔：琐事（STS2_Things） 新增的卡牌、药水、事件与小游戏上。
+# 随机数预测：尖塔琐事兼容（RFThingsCompat）
+
+把 [RandomForeseer（随机数预测）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747531952) 的"预知随机结果"能力，
+接到 [尖塔：琐事（STS2_Things）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944) 新增的卡牌、药水、事件与小游戏上。
+
+> 这是一个**兼容补丁**，只承担"桥"的职责：把尖塔琐事的随机语义翻译成随机数预测模组（或游戏本体）已有的调用，
+> 不重新发明随机预测算法，也不修改尖塔琐事本身的任何内容。
+
+- 目标游戏版本：**0.114.0**
+- 依赖：RandomForeseer ≥ 0.17.1、STS2_Things ≥ 2.1.2
+- 纯 DLL 模组（无 pck），`affects_gameplay: false`
+
+## 它解决什么问题
+
+RandomForeseer 只对原版内容做预测：原版事件选项悬停能看到"这一下会随机到什么"，原版卡牌/药水也有预测。
+尖塔琐事新增的内容在它眼里是未知类型，于是完全没有提示。
+
+本模组把这些内容接进它的预测体系，行为与原版内容保持一致：
+
+| 内容 | 效果 |
+|---|---|
+| 事件选项 | 悬停显示这次会随机到的**卡牌 / 药水 / 遗物本体**（与原版事件的呈现方式相同） |
+| 变形与选牌 | 选项阶段给出可能结果组；进入选牌界面后逐张悬停显示"这张会变成什么" |
+| 卡牌 | 墨染 / 失明 的费用随机（覆盖全部 840 个卡牌类型）+ 粘性蜂蜡的加费目标 |
+| 药水 | 熵减的手牌变换结果、同炉暖酿的抽牌预测 |
+| 遗物 | 发烫的蜡封匣（会开出的稀有遗物）、冷蜡包裹（会升级的 2 张牌） |
+| 小游戏 | 暗渠货栅（扫雷）透视：未揭开格子半透明并露出格内物品；古林落籽盘（弹珠）局内落点高亮 |
+
+完整清单见 [docs/覆盖清单.md](docs/覆盖清单.md)，实现原理见 [docs/实现说明.md](docs/实现说明.md)。
+
+## 安装
+
+1. 安装依赖模组：**RandomForeseer**、**RitsuLib**（RandomForeseer 的依赖）、**尖塔：琐事**。
+2. 把 `RFThingsCompat.dll` 和 `RFThingsCompat.json` 放进
+   `<Slay the Spire 2>/mods/RFThingsCompat/`，或在创意工坊订阅。
+3. 启动游戏，在模组列表里启用它。
+
+启动日志里应出现：
+
+```
+[RFThingsCompat] 已把 N 个事件预测注册进 RandomForeseer 的注册表（由它调度与排序）。
+[RFThingsCompat] 初始化完成：已登记事件预测 N 项、卡牌预测 M 项、药水预测 K 项。
+[RFThingsCompat] 类型自检：事件 N/N、卡牌 M/M、药水 K/K、遗物 R/R 可在运行时程序集中找到。
+```
+
+若缺少 RandomForeseer，模组会退回到自带的悬浮提示注入路径（功能不变，只是外观改用游戏自带的提示样式）。
+
+## 从源码构建
+
+需要 .NET 9 SDK 与已安装的游戏。
+
+```powershell
+.\Tools\build.ps1 -GameDir "<Slay the Spire 2 目录>"           # 只编译
+.\Tools\build.ps1 -GameDir "<Slay the Spire 2 目录>" -Deploy   # 编译并部署到 mods/
+```
+
+详细说明（含"工作区 global.json 钉版本导致 dotnet 解析失败"这类常见坑）见 [docs/构建与测试.md](docs/构建与测试.md)。
+
+## 设计原则
+
+1. **只读**：预测路径不调用任何会写游戏状态的方法（不调 `*Cmd`、不调 `CreateCard`、不调 `PullNextRelicFromFront`）。
+   遗物只看抓袋队首，随机数只用克隆流。
+2. **桥优先**：能用 RandomForeseer 或游戏本体的函数就不用自己写。事件注册、变牌、随机升级/降级、遗物抓袋、
+   诅咒、卡牌三选一全部复用既有实现；只有候选池被尖塔琐事改写的地方（例如盲蟹的无色池、暖王的 StableShuffle）
+   才做一次等价重放，并在代码里注明原因。
+3. **展示硬约束**：除「后室 · 寻找出口」外，**不输出任何自定义文字**——信息一律由卡牌/药水/遗物提示本体表达。
+   全工程只有 `Predictions/BackroomsNote.cs` 一处能造文字。
+4. **错误不扩散**：所有预测器都包在 try/catch 里，取不到数据就返回空集合，绝不影响游戏与随机数预测本体。
+
+## 已知限制
+
+- 需要玩家先做选择才知道结果的选项（窄门「移除」、拼接亭「改装」的候选池、虚荣天平「以血代砝码」），
+  只能给出"可能的集合"或依赖选牌界面的逐卡预览。
+- 小游戏里的玩家操作（爪机夹取、弹珠投落时机）属于操作而非随机，只在能确定性重放的地方做预测。
+- 遗物抓袋的多人兜底队列读不到；那种情况下不出遗物提示（不报错）。
+- 多人局以事件主人（`model.Owner`）的视角预测。
+
+## 致谢
+
+- [RandomForeseer](https://steamcommunity.com/sharedfiles/filedetails/?id=3747531952)：本模组的预测能力全部建立在它的实现之上
+- 尖塔：琐事（STS2_Things）：被兼容的内容来源
+- RitsuLib、BaseLib：模组加载与框架支持
+
+## 许可
+
+代码以 MIT 许可发布（见 `LICENSE`）。模组内不含任何游戏原始资源；预测展示使用游戏与 RandomForeseer 提供的运行时提示。
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
