@@ -23,3 +23,9 @@ mono_crash.*.json
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
+
+
+# .NET 编译产物与 IDE 工程文件（不追踪）
+bin/
+obj/
+.idea/
