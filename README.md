@@ -7,6 +7,7 @@
 > 代码AI成分100%，包括本md的大部分在内都由ai编写，我只负责了测试、纠错、提供实现思路，可能会有很多冗余问题。
 
 - 目前仅支持游戏版本：**0.114.0**（public beta）
+- 本模组版本：** 0.1.0**
 - 依赖：RandomForeseer ≥ 0.17.1、STS2_Things ≥ 2.1.2
 - 纯 DLL 模组（无 pck），`affects_gameplay: false`
 
