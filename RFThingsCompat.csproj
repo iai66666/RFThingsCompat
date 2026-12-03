@@ -23,7 +23,7 @@
       Godot 有时会在 .godot\mono\temp\ 下生成自己的 AssemblyInfo.cs / AssemblyAttributes.cs。
       如果不排除，我们的 glob 会把它们也编进来，报 CS0579（特性重复）。
     -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);.godot\**;Build\**;bin\**;obj\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.godot\**;Build\**;bin\**;obj\**;dist\**</DefaultItemExcludes>
     <EnableDefaultItems>true</EnableDefaultItems>
   </PropertyGroup>
 

@@ -1,7 +1,7 @@
 {
   "id": "RFThingsCompat",
   "name": "随机数预测：尖塔琐事兼容",
-  "author": "YG",
+  "author": "IAI",
   "description": "为「尖塔：琐事」的卡牌、药水与事件补充随机数预测效果（RandomForeseer 兼容层）。",
   "version": "0.1.0",
   "min_game_version": "0.114.0",

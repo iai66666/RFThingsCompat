@@ -37,9 +37,8 @@ internal static partial class CardPredictions
     /// <summary>
     /// 运行时读不到 AbyssalInkBlackout.DeterministicPileOrder 时的兜底遍历顺序。
     /// 这里的顺序**不是**枚举顺序，而是 0.114.0 实测值：
-    /// 用反射读 STS2_Things.Implementations.v114.0.dll 的静态字段得到
-    /// [Hand, Draw, Discard, Exhaust, Play]（证据见
-    /// 11-缓存文件存放区(定期清理)/Probe114，它与 PileType 枚举顺序 Draw/Hand/... 不同，
+    /// 用反射读 STS2_Things 实现程序集里的该静态字段得到
+    /// [Hand, Draw, Discard, Exhaust, Play]（它与 PileType 枚举顺序 Draw/Hand/... 不同，
     /// 按枚举顺序兜底会让「第 N 个随机值落到哪张卡」错位）。
     /// 正常运行时会直接读到真实字段，这段只在反射失败时生效。
     /// </summary>
