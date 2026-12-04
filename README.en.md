@@ -14,7 +14,7 @@ Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=385010515
 > the approach. Expect some leftover redundancy.
 
 - Supported game version: **0.114.0** (public beta)
-- Mod version: **0.1.0**
+- Mod version: **0.1.1**
 - Requires: RandomForeseer ≥ 0.17.1, STS2_Things ≥ 2.1.2
 - DLL-only mod (no pck), `affects_gameplay: false`
 
