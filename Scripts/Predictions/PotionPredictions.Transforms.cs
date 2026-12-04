@@ -20,14 +20,32 @@ internal static partial class PotionPredictions
     {
         Add<PotionModel>(NegentropyTypeName, Negentropy);
         Add<PotionModel>("STS2_Things.Potions.ThingsHearthsideBrew", HearthsideBrew);
+        Add<PotionModel>("STS2_Things.Potions.ThingsScaldingDraught", ScaldingDraught);
     }
 
     /// <summary>
-    /// 同炉暖酿（ThingsHearthsideBrew.cs:41-70）：给所有队友上格挡，然后每人**抽 1 张牌**。
-    /// 抽牌不消耗随机数——牌堆顶就是下一张，所以直接显示自己抽牌堆顶部那张（与原版抽牌药水同一语义）。
-    /// 抽牌堆为空时会先洗弃牌堆，那个顺序由 Shuffle 流决定，这里不猜，返回空。
+    /// 同炉暖酿（ThingsHearthsideBrew.cs:41-70）：给所有队友上格挡，然后每人抽 1 张牌。
+    /// 抽牌不消耗随机数——牌堆顶就是下一张，所以直接显示自己抽牌堆顶部那几张。
     /// </summary>
     private static IEnumerable<IHoverTip> HearthsideBrew(PotionModel potion)
+    {
+        return PredictDrawnCards(potion);
+    }
+
+    /// <summary>
+    /// 炽血烈酒（ThingsScaldingDraught.cs:44-63）：失去生命 → 获得能量 → 抽 2 张牌 → 获得力量。
+    /// 抽牌同样不掷骰，直接给抽牌堆顶部那几张。
+    /// </summary>
+    private static IEnumerable<IHoverTip> ScaldingDraught(PotionModel potion)
+    {
+        return PredictDrawnCards(potion);
+    }
+
+    /// <summary>
+    /// 通用「抽牌预测」：按药水自己的 Cards 变量，取抽牌堆顶部对应张数。
+    /// 抽牌堆不够时只给现有的那几张（剩下的要先洗弃牌堆，顺序由 Shuffle 流决定，不猜）。
+    /// </summary>
+    private static IEnumerable<IHoverTip> PredictDrawnCards(PotionModel potion)
     {
         var owner = potion.Owner;
         if (owner == null)
@@ -39,7 +57,17 @@ internal static partial class PotionPredictions
         {
             return Enumerable.Empty<IHoverTip>();
         }
-        return Tips.Card(pile.Cards[0], potion);
+        var count = 1;
+        if (potion.DynamicVars.TryGetValue("Cards", out var cardsVar))
+        {
+            count = (int)cardsVar.BaseValue;
+        }
+        if (count <= 0)
+        {
+            return Enumerable.Empty<IHoverTip>();
+        }
+        var drawn = pile.Cards.Take(System.Math.Min(count, pile.Cards.Count)).ToList();
+        return Tips.Cards(drawn, potion);
     }
 
     /// <summary>

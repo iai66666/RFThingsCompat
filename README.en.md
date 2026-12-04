@@ -28,7 +28,7 @@ prediction at all. This mod feeds those types into its prediction pipeline so th
 | Event options | Hovering reveals the actual **card / potion / relic** this option will roll, rendered the same way as base-game events |
 | Transforms and card selection | The option shows the set of possible results; once you enter the selection screen, hovering a card shows what that card will become |
 | Cards | Random energy cost from Abyssal Ink / Lantern Blindness (covers all 840 card types) + the card that Sticky Beeswax will tax |
-| Potions | Hand-transform results for Entropy Reduction, draw prediction for Hearthside Brew |
+| Potions | Hand-transform results for Entropy Reduction; draw prediction for Hearthside Brew and Scalding Draught |
 | Relics | which rare relic a Hot Wax Parcel will open, and which two cards a Chilled Wax Parcel will upgrade |
 | Mini-games | Bilge Sweep clairvoyance (covered tiles become semi-transparent); Forest Plinko landing-bin highlight |
 
