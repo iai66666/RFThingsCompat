@@ -20,6 +20,8 @@ internal static class RfBridge
     private static bool _probed;
     private static Type? _factoryType;
     private static MethodInfo? _card;
+    private static MethodInfo? _cardBundle;
+    private static Type? _bundleKindType;
     private static MethodInfo? _potion;
     private static MethodInfo? _relic;
 
@@ -57,6 +59,10 @@ internal static class RfBridge
             }
             _factoryType = type;
             _card = type.GetMethod("Card", BindingFlags.Public | BindingFlags.Static);
+            _cardBundle = type.GetMethod("CardBundle", BindingFlags.Public | BindingFlags.Static);
+            _bundleKindType = _cardBundle?.GetParameters()
+                .Select(parameter => parameter.ParameterType)
+                .FirstOrDefault(t => t.IsEnum);
             _potion = type.GetMethod("Potion", BindingFlags.Public | BindingFlags.Static);
             _relic = type.GetMethod("Relic", BindingFlags.Public | BindingFlags.Static);
             return _factoryType;
@@ -64,6 +70,31 @@ internal static class RfBridge
         catch (Exception ex)
         {
             Log.Warn($"[RFThingsCompat] 探测 RandomForeseer 失败：{ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 多张卡的预测提示：必须用 RandomForeseer 的 CardBundle（一个提示里装多张卡），
+    /// 因为游戏只把单张卡提示按「一张」渲染，多张单卡提示在同一个提示组里只会看到一张。
+    /// </summary>
+    public static MegaCrit.Sts2.Core.HoverTips.IHoverTip? CardBundle(
+        System.Collections.Generic.IReadOnlyList<MegaCrit.Sts2.Core.Models.CardModel> cards,
+        MegaCrit.Sts2.Core.Models.AbstractModel? source = null)
+    {
+        FactoryType();
+        if (_cardBundle == null || _bundleKindType == null || cards == null || cards.Count == 0)
+        {
+            return null;
+        }
+        try
+        {
+            var kind = Enum.ToObject(_bundleKindType, 0);
+            return _cardBundle.Invoke(null, new object?[] { cards, kind, false, source }) as MegaCrit.Sts2.Core.HoverTips.IHoverTip;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"[RFThingsCompat] 生成多卡预测提示失败：{ex.Message}");
             return null;
         }
     }

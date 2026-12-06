@@ -126,6 +126,40 @@ internal static class Registry
                 {
                     tips.AddRange(EventPredictions.PredictRewirePreview(model, card));
                 }
+                else if (kind == PendingTransformSelection.KindGenericTransform)
+                {
+                    // 通用变牌（半幅星夜 / 海风敞窗 / 月相石井）：给「鼠标指着这张牌」自己的变牌结果。
+                    // 必须按"这张牌"算，而不是按牌组顺序的序列算：变牌池会排除源牌自己的 Id，
+                    // 所以若预测结果正好是这张牌本身，它其实会变成别的牌——只有按源牌算才对得上。
+                    // 选牌界面里"已经选了几张"读不到，所以把「这张作为第 1/2/3 张被变」的结果都算出来：
+                    // 第 k 张 = 先按同一调用形态推进 k 次随机数，再取一张。玩家实际会拿到的结果必在其中。
+                    var plan = TransformSequence.Plan(model, model.GetType().FullName ?? string.Empty);
+                    var baseRng = RngTools.EventRng(model);
+                    var pool = MegaCrit.Sts2.Core.Factories.CardFactory
+                        .GetDefaultTransformationOptions(card, false)
+                        .Where(option => option != null)
+                        .ToList();
+                    if (baseRng != null && pool.Count > 0 && plan.Count > 0)
+                    {
+                        for (var position = 0; position < plan.Count; position++)
+                        {
+                            var rng = RngTools.Clone(baseRng);
+                            if (rng == null)
+                            {
+                                break;
+                            }
+                            for (var consumed = 0; consumed < position; consumed++)
+                            {
+                                rng.NextItem<CardModel>(pool);
+                            }
+                            var picked = rng.NextItem<CardModel>(pool);
+                            if (picked != null)
+                            {
+                                tips.AddRange(Tips.Card(picked, model));
+                            }
+                        }
+                    }
+                }
                 else if (kind == PendingTransformSelection.KindReforge || kind == PendingTransformSelection.KindSwapCoat)
                 {
                     var reforgeRng = RngTools.EventRng(model);

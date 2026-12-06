@@ -36,12 +36,33 @@ internal static class EventOptionChosenPatch
                 PendingTransformSelection.Set(model, PendingTransformSelection.KindReforge);
                 return;
             }
-            if (string.Equals(typeName, "STS2_Things.Events.ThingsShadowCloakroom", System.StringComparison.Ordinal) && key == "SWAP_COAT")
+            // 3.0 的通用变牌选项：选牌界面里逐张显示「这张会变成什么」
+            if (IsGenericTransform(typeName, key))
+            {
+                PendingTransformSelection.Set(model, PendingTransformSelection.KindGenericTransform);
+                return;
+            }
+            // 3.0 把「换旧风衣」改名为 CLAIM_LOST，两个 key 都要认
+            if (string.Equals(typeName, "STS2_Things.Events.ThingsShadowCloakroom", System.StringComparison.Ordinal)
+                && (key == "SWAP_COAT" || key == "CLAIM_LOST"))
             {
                 PendingTransformSelection.Set(model, PendingTransformSelection.KindSwapCoat);
                 return;
             }
         }
         PendingTransformSelection.Clear();
+    }
+
+    /// <summary>哪些「事件 + 选项」会在选牌界面里做随机变牌（不含已单独实现的盲蟹/混接/重铸/换衣）。</summary>
+    private static bool IsGenericTransform(string? typeName, string key)
+    {
+        return typeName switch
+        {
+            "STS2_Things.Events.ThingsHalfStarryNight" => key == "SCRAPE_REPAINT",
+            "STS2_Things.Events.ThingsOpenSeaWindow" => key == "LET_WIND_TAKE",
+            "STS2_Things.Events.ThingsMoonphaseWell" => key == "SHATTER_REFLECTION" || key == "SHATTER_REFLECTION_ANY",
+            "STS2_Things.Events.ThingsNarrowGate" => false,
+            _ => false
+        };
     }
 }

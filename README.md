@@ -2,6 +2,8 @@
 
 中文 | [English](README.en.md)
 
+目前已适配[尖塔：琐事（STS2_Things）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944)**3.0.0**版本
+
 把 [RandomForeseer（随机数预测）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747531952) 的"预知随机结果"能力，
 接到 [尖塔：琐事（STS2_Things）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944) 新增的卡牌、药水、事件与小游戏上。
 
@@ -11,9 +13,9 @@ steam：https://steamcommunity.com/sharedfiles/filedetails/?id=3850105158
 > 代码AI成分100%，包括本md的大部分在内都由ai编写，我只负责了测试、纠错、提供实现思路，可能会有很多冗余问题。
 
 - 目前仅支持游戏版本：**0.114.0**（public beta）
-- 本模组版本：**0.1.1**
-- 依赖：RandomForeseer ≥ 0.17.1、STS2_Things ≥ 2.1.2
-- 纯 DLL 模组（无 pck），`affects_gameplay: false`
+- 本模组版本：**0.2.0**
+- 依赖：RandomForeseer ≥ 0.17.1、STS2_Things ≥ 3.0.0
+- 纯 DLL 模组（无 pck）
 
 ## 做了什么？
 
@@ -21,15 +23,6 @@ RandomForeseer 只对原版内容做预测。
 尖塔琐事新增的内容在它眼里是未知类型，于是完全没有提示。
 
 本模组把这些内容接进它的预测体系，行为与原版内容保持一致：
-
-| 内容 | 效果 |
-|---|---|
-| 事件选项 | 悬停显示这次会随机到的**卡牌 / 药水 / 遗物本体**（与原版事件的呈现方式相同） |
-| 变形与选牌 | 选项阶段给出可能结果组；进入选牌界面后逐张悬停显示"这张会变成什么" |
-| 卡牌 | 墨染 / 失明 的费用随机（覆盖全部 840 个卡牌类型）+ 粘性蜂蜡的加费目标 |
-| 药水 | 熵减的手牌变换结果；同炉暖酿、炽血烈酒的抽牌预测 |
-| 遗物 | 发烫的蜡封匣（会开出的稀有遗物）、冷蜡包裹（会升级的 2 张牌） |
-| 小游戏 | 暗渠货栅透视；古林落籽盘=局内落点高亮 |
 
 完整清单见 [docs/覆盖清单.md](docs/覆盖清单.md)，实现原理见 [docs/实现说明.md](docs/实现说明.md)，这些文档没有经过人类校对可能有错误。
 
@@ -66,8 +59,9 @@ RandomForeseer 只对原版内容做预测。
 1. **只读**：预测路径不调用任何会写游戏状态的方法。
 2. **桥优先**：能用 RandomForeseer 或游戏本体的函数就不用自己写；只有候选池被尖塔琐事改写的地方（例如盲蟹的无色池、暖王的 StableShuffle）
    才做一次等价重放，并在代码里注明原因。
-3. **展示硬约束**：除「后室 · 寻找出口」外，**不输出任何自定义文字**——信息一律由卡牌/药水/遗物提示本体表达。
-   全工程只有 `Predictions/BackroomsNote.cs` 一处能造文字。
+3. **展示硬约束**：默认**不输出任何自定义文字**——信息一律由卡牌/药水/遗物提示本体表达。
+   仅两处例外（结果无法用模型承载）：后室「寻找出口」的剩余次数（`Predictions/BackroomsNote.cs`），
+   以及鹬蚌相争「摸包溜走」是否被绊住（`Predictions/TextNote.cs`）。
 4. **错误不扩散**：所有预测器都包在 try/catch 里，取不到数据就返回空集合，不影响游戏与随机数预测本体。
 
 ## 已知限制

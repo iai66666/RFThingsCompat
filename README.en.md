@@ -1,6 +1,8 @@
 # Random Foreseer: STS2_Things Compatibility (RFThingsCompat)
 
-[中文](READNE.md) | English
+[中文](README.md) | English
+
+Currently adapted to [尖塔：琐事 (STS2_Things)](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944) **3.0.0**.
 
 Bridges the "foresee the random outcome" capability of [RandomForeseer](https://steamcommunity.com/sharedfiles/filedetails/?id=3747531952)
 into the cards, potions, events and mini-games added by [尖塔：琐事 (STS2_Things)](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944).
@@ -8,29 +10,20 @@ into the cards, potions, events and mini-games added by [尖塔：琐事 (STS2_T
 Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3850105158
 
 > This is a **compatibility patch**. It only acts as a bridge: it translates the random semantics of STS2_Things into the calls
-> RandomForeseer (or the base game) already provides. It does not reimplement random prediction, and it never modifies STS2_Things itself.
+> RandomForeseer (or the base game) already provides.
 >
 > Disclosure: the code is 100% AI-written, including most of this document. My role was testing, correcting mistakes and deciding
 > the approach. Expect some leftover redundancy.
 
 - Supported game version: **0.114.0** (public beta)
-- Mod version: **0.1.1**
-- Requires: RandomForeseer ≥ 0.17.1, STS2_Things ≥ 2.1.2
-- DLL-only mod (no pck), `affects_gameplay: false`
+- Mod version: **0.2.0**
+- Requires: RandomForeseer ≥ 0.17.1, STS2_Things ≥ 3.0.0
+- DLL-only mod (no pck)
 
 ## What it does
 
 RandomForeseer only predicts base-game content. Everything added by STS2_Things is an unknown type to it, so it shows no
-prediction at all. This mod feeds those types into its prediction pipeline so they behave exactly like base-game content:
-
-| Content | Prediction |
-|---|---|
-| Event options | Hovering reveals the actual **card / potion / relic** this option will roll, rendered the same way as base-game events |
-| Transforms and card selection | The option shows the set of possible results; once you enter the selection screen, hovering a card shows what that card will become |
-| Cards | Random energy cost from Abyssal Ink / Lantern Blindness (covers all 840 card types) + the card that Sticky Beeswax will tax |
-| Potions | Hand-transform results for Entropy Reduction; draw prediction for Hearthside Brew and Scalding Draught |
-| Relics | which rare relic a Hot Wax Parcel will open, and which two cards a Chilled Wax Parcel will upgrade |
-| Mini-games | Bilge Sweep clairvoyance (covered tiles become semi-transparent); Forest Plinko landing-bin highlight |
+prediction at all. This mod feeds those types into its prediction pipeline so they behave exactly like base-game content.
 
 The full list lives in [docs/覆盖清单.md](docs/覆盖清单.md) (Chinese), and the implementation notes in
 [docs/实现说明.md](docs/实现说明.md) (Chinese). Those documents were not human-proofread and may contain mistakes.
@@ -67,15 +60,14 @@ See [docs/构建与测试.md](docs/构建与测试.md) (Chinese) for details, in
 
 ## Design principles
 
-1. **Read-only.** The prediction path never calls anything that writes game state (`*Cmd`, `CreateCard`,
-   `PullNextRelicFromFront`); relics are peeked at the head of the grab bag and RNG streams are only ever cloned.
-2. **Bridge first.** If RandomForeseer or the base game already has a function for it, use that. Transform prediction,
-   random upgrade/downgrade, relic grab bags, curses and card rewards all reuse existing implementations. Only where the
-   candidate pool is rewritten by STS2_Things (the colorless pool of Blind Crab, StableShuffle in Warm Royal Cell) does the mod
-   replay the equivalent steps itself, with the reason documented in code.
-3. **Hard display rule.** Except for the "search for the exit" option of Backrooms — whose result is "how many more searches
-   you need", with no model to carry it — the mod emits **no custom text at all**. Information is carried by card, potion and
-   relic tooltips only; `Predictions/BackroomsNote.cs` is the single place that can create text.
+1. **Read-only.** The prediction path never calls anything that writes game state.
+2. **Bridge first.** If RandomForeseer or the base game already has a function for it, use that. Only where the candidate
+   pool is rewritten by STS2_Things (the colorless pool of Blind Crab, StableShuffle in Warm Royal Cell) does the mod replay
+   the equivalent steps itself, with the reason documented in code.
+3. **Hard display rule.** No custom text by default — information is carried by card, potion and relic tooltips. There are
+   exactly two exceptions, where no model can carry the result: the remaining-search count of the Backrooms "search for the
+   exit" option (`Predictions/BackroomsNote.cs`), and whether the Bitter Quarrel "loot and slip" option trips you into an
+   ambush (`Predictions/TextNote.cs`).
 4. **Errors stay contained.** Every predictor is wrapped in try/catch and returns an empty set when data is unavailable,
    so a failed prediction can never affect the game or RandomForeseer itself.
 

@@ -189,14 +189,6 @@ internal static class RfPrediction
 
 
     /// <summary>按 StableShuffle 洗牌后升级 N 张牌（对应「随机升级若干张」类遗物/事件）。</summary>
-    public static IReadOnlyList<CardModel> UpgradeByStableShuffle(Player player, int count, Func<CardModel, bool> filter, Rng rng)
-    {
-        var result = Call(
-            "PredictUpgradedDeckCards",
-            new[] { typeof(Player), typeof(int), typeof(Func<CardModel, bool>), typeof(Rng) },
-            player, count, filter, rng);
-        return result as IReadOnlyList<CardModel> ?? (IReadOnlyList<CardModel>)Array.Empty<CardModel>();
-    }
 
 
     /// <summary>按稀有度从遗物抓袋队首取 N 件（遗物抓袋在开局就洗好，取队首是确定性的）。</summary>

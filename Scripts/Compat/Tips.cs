@@ -14,13 +14,23 @@ internal static class Tips
 {
     public static IEnumerable<IHoverTip> Cards(IEnumerable<CardModel?> cards, AbstractModel? source = null, bool isDimmed = false)
     {
-        var result = new List<IHoverTip>();
-        foreach (var card in cards)
+        var list = cards.Where(card => card != null).Select(card => card!).ToList();
+        if (list.Count == 0)
         {
-            if (card == null)
+            return Enumerable.Empty<IHoverTip>();
+        }
+        // 多张卡必须打包成一个提示：游戏在同一提示组里只画一张"单卡提示"，分开给会只剩一张可见。
+        if (list.Count > 1)
+        {
+            var bundle = RfBridge.CardBundle(list, source);
+            if (bundle != null)
             {
-                continue;
+                return new[] { bundle };
             }
+        }
+        var result = new List<IHoverTip>();
+        foreach (var card in list)
+        {
             var tip = RfBridge.Card(card, isDimmed, source);
             if (tip != null)
             {

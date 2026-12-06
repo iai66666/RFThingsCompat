@@ -83,6 +83,9 @@ internal static class PendingTransformSelection
     public const string KindReforge = "reforge";
     public const string KindSwapCoat = "swapcoat";
 
+    /// <summary>通用变牌：用事件随机流克隆 + 随机数预测模组的默认变牌预测（下一张被变的结果）。</summary>
+    public const string KindGenericTransform = "transform";
+
     private static EventModel? _model;
     private static string _kind = string.Empty;
     private static DateTime _since;

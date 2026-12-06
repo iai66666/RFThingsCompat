@@ -27,11 +27,7 @@ internal static partial class EventPredictions
         // 类型全名照抄 Things114-decomp/STS2_Things.Events 下的类名。
         // 程序集是运行时才加载的，所以只能按字符串登记（Registry 按 GetType().FullName 派发）。
         Add<EventModel>("STS2_Things.Events.ThingsLendingVine", LendingVine);
-        Add<EventModel>("STS2_Things.Events.ThingsSilveredGallery", SilveredGallery);
-        Add<EventModel>("STS2_Things.Events.ThingsSpliceBooth", SpliceBooth);
         Add<EventModel>("STS2_Things.Events.ThingsWarmRoyalCell", WarmRoyalCell);
-        Add<EventModel>("STS2_Things.Events.ThingsScalesOfVanity", ScalesOfVanity);
-        Add<EventModel>("STS2_Things.Events.ThingsWallCrackLedger", WallCrackLedger);
         Add<EventModel>("STS2_Things.Events.ThingsNarrowGate", NarrowGate);
     }
 

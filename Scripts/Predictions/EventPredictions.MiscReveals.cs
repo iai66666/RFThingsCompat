@@ -32,17 +32,14 @@ internal static partial class EventPredictions
         Add<EventModel>("STS2_Things.Events.ThingsChronometerRig", MiscChronometerRig);
 
         // 2. 淤泥绞盘：开局掷好的泥浆药水 + 第三段遗物稀有度掷骰
-        Add<EventModel>("STS2_Things.Events.ThingsSiltWinch", MiscSiltWinch);
 
         // 3. 怨恨贩卖机：开局掷好的 3 瓶货 + 踢机器时的 NextItem 没收
-        Add<EventModel>("STS2_Things.Events.ThingsGrudgeVendingMachine", MiscGrudgeVendingMachine);
 
         // 4. 有礼貌的巨口：_offeredRelic 是「遗物袋队首」，无骰；选项自带提示里已经显示了它，
         //    这里只在游戏没给该遗物提示时兜底追加，保证不会出现两条一样的提示。
         Add<EventModel>("STS2_Things.Events.ThingsPoliteMaw", MiscPoliteMaw);
 
         // 5. 遗物工坊：同理（_offer = 队首，名示在 DynamicVars["Offer"] + TRADE 选项自带提示里）
-        Add<EventModel>("STS2_Things.Events.ThingsRelicWorkshop", MiscRelicWorkshop);
 
         // 6. 尖刺门：推门 1 骰稀有度 + 抽签（确定性 FNV，非随机）+ 挤过去 NextItem 降级
         Add<EventModel>("STS2_Things.Events.ThingsSpikedDoor", MiscSpikedDoor);
@@ -76,64 +73,6 @@ internal static partial class EventPredictions
     }
 
     // ───────────────────────────── 2. 淤泥绞盘 ─────────────────────────────
-
-    /// <summary>
-    /// ThingsSiltWinch：
-    /// - HAUL_2_POTION：泥浆药水在事件开始就掷好（ThingsSiltWinch.cs:74-79），
-    ///   这一页给不给药水也是那时定的（:147、:161-168）→ 读字段。
-    /// - HAUL_3：只有「罕见/稀有遗物都有货」时才掷一次 NextFloat()&lt;0.35 选稀有度（:214-220），
-    ///   属于「点下去才掷」，必须克隆 Rng 重放 1 骰；遗物本体是遗物袋队首（无骰）。
-    /// </summary>
-    private static IEnumerable<IHoverTip> MiscSiltWinch(EventModel model, EventOption option)
-    {
-        var key = OptionKey(option);
-
-        if (key == "HAUL_2_POTION")
-        {
-            if (Reflect.GetField(model, "_mudPotion") is not PotionModel mud)
-            {
-                return Enumerable.Empty<IHoverTip>();
-            }
-            return Tips.Potion(mud);
-        }
-
-        if (key != "HAUL_3")
-        {
-            return Enumerable.Empty<IHoverTip>();
-        }
-
-        var owner = model.Owner;
-        if (owner == null)
-        {
-            return Enumerable.Empty<IHoverTip>();
-        }
-
-        var hasUncommon = MiscHasGrabBagRelic(owner, RelicRarity.Uncommon);
-        var hasRare = MiscHasGrabBagRelic(owner, RelicRarity.Rare);
-        if (!hasUncommon && !hasRare)
-        {
-            // 两种稀有度都没货 → 事件这一跳不给遗物（:214-221 的 val2 为 null 分支）
-            return Enumerable.Empty<IHoverTip>();
-        }
-
-        RelicRarity rarity;
-        var rolledHere = hasUncommon && hasRare;
-        if (rolledHere)
-        {
-            var roll = MiscCloneNextFloat(model);
-            if (roll == null)
-            {
-                return Enumerable.Empty<IHoverTip>();
-            }
-            rarity = roll.Value < 0.35f ? RelicRarity.Rare : RelicRarity.Uncommon;
-        }
-        else
-        {
-            rarity = hasRare ? RelicRarity.Rare : RelicRarity.Uncommon;
-        }
-
-        return MiscRelicGiftTips(owner, rarity);
-    }
 
     // ─────────────────────────── 3. 怨恨贩卖机 ───────────────────────────
 
@@ -463,7 +402,7 @@ internal static partial class EventPredictions
             return tips;
         }
 
-        if (key == "WEDGE" || key == "WEDGE_GOLD")
+        if (key == "WEDGE" || key == "WEDGE_GOLD" || key == "WEDGE_POTION")
         {
             return MiscRelicGiftTips(owner, RelicRarity.Common);
         }

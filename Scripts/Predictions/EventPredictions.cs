@@ -23,7 +23,7 @@ internal static partial class EventPredictions
         RegisterExtra();
         RegisterBridgeBatch();
         RegisterReportedGaps();
-        RegisterMinigameOptionPreviews();
+        RegisterThings3Events();
     }
 
     /// <summary>取选项 key 的最后一段（例如 "THINGS_POTION_TASTING.pages.INITIAL.options.SAMPLE" -> "SAMPLE"）。</summary>

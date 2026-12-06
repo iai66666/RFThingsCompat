@@ -19,15 +19,14 @@ internal static partial class EventPredictions
     {
         Add<EventModel>("STS2_Things.Events.ThingsBronzeCauldron", BronzeCauldron);
         Add<EventModel>("STS2_Things.Events.ThingsOverstuffedBrood", OverstuffedBrood);
-        Add<EventModel>("STS2_Things.Events.ThingsShadowCloakroom", ShadowCloakroom);
-        Add<EventModel>("STS2_Things.Events.ThingsHotWaxBox", HotWaxBox);
         Add<EventModel>("STS2_Things.Events.ThingsRelicWorkshop", RelicWorkshopCombined);
         Add<EventModel>("STS2_Things.Events.ThingsSiltWinch", SiltWinchCombined);
         Add<EventModel>("STS2_Things.Events.ThingsRobberyFakeMerchant", RobberyFakeMerchant);
         Add<EventModel>("STS2_Things.Events.ThingsReturnsCounter", ReturnsCounter);
         Add<EventModel>("STS2_Things.Events.ThingsScalesOfVanity", ScalesOfVanityCombined);
-        Add<EventModel>("STS2_Things.Events.ThingsScalesOfVanity", ScalesOfVanityCombined);
         Add<EventModel>("STS2_Things.Events.ThingsSilveredGallery", SilveredGalleryCombined);
+        // ── 3.0 新增事件 ──
+        Add<EventModel>("STS2_Things.Events.ThingsThreeLyingCrows", ThreeLyingCrows);
     }
 
     /// <summary>
@@ -205,9 +204,40 @@ internal static partial class EventPredictions
                 .WithFlags((MegaCrit.Sts2.Core.Runs.CardCreationFlags)19)
                 .WithRngOverride(rng);
             var cards = RfPrediction.CardRewardWithEventRng(player, 3, rng, options);
-            return cards.Select(card => HoverTipFactory.FromCard(card, true)).ToList();
+            // 3.0 删掉了 AfterGenerated 里的逐张升级（ThingsSiltWinch.cs:190-200），所以这里也不再画升级版
+            return cards.Select(card => HoverTipFactory.FromCard(card)).ToList();
         }
-        return MiscSiltWinch(model, option);
+        // 3.0 只剩 HAUL_1 与 CUT_POUCH(纯金币)，深拉链已删除
+        return Enumerable.Empty<IHoverTip>();
+    }
+
+    /// <summary>
+    /// 三只说谎的乌鸦（3.0 新增）：三个碗里各装什么，在事件开始就由
+    /// GeneratePuzzle(runState.Rng.Seed, salt) 生成并存进 _bowls（ThingsThreeLyingCrows.cs:120-135），
+    /// 选项本身不显示。这里直接读字段：LIFT_GOLD→0、LIFT_SILVER→1、LIFT_COPPER→2。
+    /// Relic 碗给稀有遗物（LiftBowlAsync: RelicFactory.PullNextRelicFromFront(Rare)），
+    /// Gold 碗只给金币、Trap 碗会进伏击战，两者都没有可展示的模型，故不出提示。
+    /// </summary>
+    private static IEnumerable<IHoverTip> ThreeLyingCrows(EventModel model, EventOption option)
+    {
+        var index = OptionKey(option) switch
+        {
+            "LIFT_GOLD" => 0,
+            "LIFT_SILVER" => 1,
+            "LIFT_COPPER" => 2,
+            _ => -1
+        };
+        if (index < 0 || model.Owner == null)
+        {
+            return Enumerable.Empty<IHoverTip>();
+        }
+        if (Reflect.GetField(model, "_bowls") is not System.Array bowls || bowls.Length <= index)
+        {
+            return Enumerable.Empty<IHoverTip>();
+        }
+        return bowls.GetValue(index)?.ToString() == "Relic"
+            ? Tips.Relics(RfPrediction.RelicRewards(model.Owner, RelicRarity.Rare))
+            : Enumerable.Empty<IHoverTip>();
     }
 
     /// <summary>

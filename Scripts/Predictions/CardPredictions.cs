@@ -12,6 +12,7 @@ internal static partial class CardPredictions
     {
         RegisterCostRandomizers();
         RegisterDrawTriggers();
+        RegisterThings3Cards();
     }
 
     internal static void Add<TCard>(string fullName, System.Func<TCard, IEnumerable<IHoverTip>> predictor)
