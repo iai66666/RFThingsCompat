@@ -15,7 +15,15 @@ internal static class RfBridge
 {
     public const string AssemblyName = "RandomForeseer";
 
-    private const string FactoryTypeName = "RandomForeseer.Common.HoverTips.PredictionHoverTipFactory";
+    /// <summary>
+    /// RandomForeseer 0.18.2 把 PredictionHoverTipFactory 从 RandomForeseer.Common.HoverTips
+    /// 移到了 RandomForeseer.HoverTips；这里两个都认，兼容旧版。
+    /// </summary>
+    private static readonly string[] FactoryTypeNames =
+    {
+        "RandomForeseer.HoverTips.PredictionHoverTipFactory",
+        "RandomForeseer.Common.HoverTips.PredictionHoverTipFactory"
+    };
 
     private static bool _probed;
     private static Type? _factoryType;
@@ -141,16 +149,36 @@ internal static class RfBridge
         _probed = true;
         try
         {
-            var assembly = AppDomain.CurrentDomain.GetAssemblies()
-                .FirstOrDefault(a => string.Equals(a.GetName().Name, AssemblyName, StringComparison.Ordinal));
-            if (assembly == null)
+            // 0.18.2 起实现程序集是 RandomForeseer（外层还有个 RandomForeseer.Loader），
+            // 所以不按程序集名挑，直接在所有已加载程序集里找这两个类型名。
+            Type? type = null;
+            var foundAssembly = false;
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
-                return null;
+                var name = assembly.GetName().Name ?? string.Empty;
+                if (!name.StartsWith(AssemblyName, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                foundAssembly = true;
+                foreach (var candidate in FactoryTypeNames)
+                {
+                    type = assembly.GetType(candidate, throwOnError: false);
+                    if (type != null)
+                    {
+                        break;
+                    }
+                }
+                if (type != null)
+                {
+                    break;
+                }
             }
-            var type = assembly.GetType(FactoryTypeName, throwOnError: false);
             if (type == null)
             {
-                Log.Warn($"[RFThingsCompat] 找到 {AssemblyName}，但没有 {FactoryTypeName}；改用游戏自带提示外观。");
+                Log.Warn(foundAssembly
+                    ? "[RFThingsCompat] 找到 RandomForeseer，但没有 PredictionHoverTipFactory（" + string.Join(" / ", FactoryTypeNames) + "）；改用游戏自带提示外观。"
+                    : "[RFThingsCompat] 未找到 RandomForeseer 程序集；改用游戏自带提示外观。");
                 return null;
             }
             _factoryType = type;

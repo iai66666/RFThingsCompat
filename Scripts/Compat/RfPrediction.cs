@@ -29,6 +29,20 @@ internal static class RfPrediction
     private static bool _resolved;
     private static Type? _utils;
 
+    /// <summary>在所有已加载程序集里按全名找类型（RandomForeseer 拆成 Loader + 实现两个程序集）。</summary>
+    private static Type? FindType(string fullName)
+    {
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            var type = assembly.GetType(fullName, throwOnError: false);
+            if (type != null)
+            {
+                return type;
+            }
+        }
+        return null;
+    }
+
     private static Type? Utils()
     {
         if (_resolved)
@@ -38,9 +52,7 @@ internal static class RfPrediction
         _resolved = true;
         try
         {
-            var assembly = AppDomain.CurrentDomain.GetAssemblies()
-                .FirstOrDefault(a => string.Equals(a.GetName().Name, AssemblyName, StringComparison.Ordinal));
-            _utils = assembly?.GetType(UtilsTypeName, throwOnError: false);
+            _utils = FindType(UtilsTypeName);
             if (_utils == null)
             {
                 Log.Info("[RFThingsCompat] 未找到 RandomForeseer 的预测工具类，事件预测将使用自研重放。");
@@ -63,10 +75,8 @@ internal static class RfPrediction
     {
         try
         {
-            var assembly = AppDomain.CurrentDomain.GetAssemblies()
-                .FirstOrDefault(a => string.Equals(a.GetName().Name, AssemblyName, StringComparison.Ordinal));
-            var contextType = assembly?.GetType("RandomForeseer.OutOfCombat.RunPredictionContext", throwOnError: false);
-            var predictorType = assembly?.GetType("RandomForeseer.OutOfCombat.CardRewardPrediction", throwOnError: false);
+            var contextType = FindType("RandomForeseer.OutOfCombat.RunPredictionContext");
+            var predictorType = FindType("RandomForeseer.OutOfCombat.CardRewardPrediction");
             if (contextType == null || predictorType == null)
             {
                 Log.Warn("[RFThingsCompat] 卡牌奖励预测桥：找不到 RandomForeseer 的 RunPredictionContext / CardRewardPrediction。");
@@ -105,21 +115,24 @@ internal static class RfPrediction
     }
 
 
-    /// <summary>单张牌的默认变牌结果（RandomForeseer.PredictionUtils.PredictTransformResult）。</summary>
+    /// <summary>
+    /// 单张牌的默认变牌结果。
+    /// RandomForeseer 0.18.2 删掉了原来的 PredictionUtils.PredictTransformResult，
+    /// 这里直接用游戏自己的变牌池（与变牌逻辑同一来源）：CardFactory.GetDefaultTransformationOptions + rng.NextItem。
+    /// </summary>
     public static CardModel? TransformResultFor(CardModel card, Rng rng)
     {
         try
         {
-            var assembly = AppDomain.CurrentDomain.GetAssemblies()
-                .FirstOrDefault(a => string.Equals(a.GetName().Name, AssemblyName, StringComparison.Ordinal));
-            var utils = assembly?.GetType("RandomForeseer.Common.PredictionUtils", throwOnError: false);
-            var method = utils?.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
-                .FirstOrDefault(m => m.Name == "PredictTransformResult" && m.GetParameters().Length == 3);
-            return method?.Invoke(null, new object?[] { card, rng, false }) as CardModel;
+            var options = MegaCrit.Sts2.Core.Factories.CardFactory
+                .GetDefaultTransformationOptions(card, false)
+                .Where(option => option != null)
+                .ToList();
+            return options.Count == 0 ? null : rng.NextItem<CardModel>(options);
         }
         catch (Exception ex)
         {
-            Log.Warn($"[RFThingsCompat] 调用 RandomForeseer.PredictTransformResult 失败：{ex.Message}");
+            Log.Warn($"[RFThingsCompat] 计算变牌结果失败：{ex.Message}");
             return null;
         }
     }
@@ -129,10 +142,8 @@ internal static class RfPrediction
     {
         try
         {
-            var assembly = AppDomain.CurrentDomain.GetAssemblies()
-                .FirstOrDefault(a => string.Equals(a.GetName().Name, AssemblyName, StringComparison.Ordinal));
-            var contextType = assembly?.GetType("RandomForeseer.OutOfCombat.RunPredictionContext", throwOnError: false);
-            var utils = assembly?.GetType(UtilsTypeName, throwOnError: false);
+            var contextType = FindType("RandomForeseer.OutOfCombat.RunPredictionContext");
+            var utils = FindType(UtilsTypeName);
             if (contextType == null || utils == null)
             {
                 return Array.Empty<CardModel>();
