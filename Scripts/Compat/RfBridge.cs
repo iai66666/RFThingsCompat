@@ -22,6 +22,7 @@ internal static class RfBridge
     private static MethodInfo? _card;
     private static MethodInfo? _cardBundle;
     private static Type? _bundleKindType;
+    private static readonly System.Collections.Generic.HashSet<string> _iconWarned = new(StringComparer.Ordinal);
     private static MethodInfo? _potion;
     private static MethodInfo? _relic;
 
@@ -34,6 +35,52 @@ internal static class RfBridge
             return "已接入 RandomForeseer 的预测提示外观（PredictionHoverTipFactory）。";
         }
         return "未检测到 RandomForeseer 的 PredictionHoverTipFactory，使用游戏自带悬浮提示外观；功能不受影响。";
+    }
+
+    /// <summary>
+    /// 补遗物图标。RandomForeseer 生成遗物预测提示时取的是 <c>relic.Icon</c>（atlas 小图），
+    /// 尖塔琐事的遗物走的是 mod pck 里的 atlas sprite，某些情况下拿到 null，提示框就会只剩文字。
+    /// 这里按 Icon → BigIcon → IconOutline 依次兜底；都拿不到时只记一次日志，方便定位。
+    /// </summary>
+    private static void EnsureRelicIcon(MegaCrit.Sts2.Core.HoverTips.IHoverTip tip, MegaCrit.Sts2.Core.Models.RelicModel relic)
+    {
+        try
+        {
+            if (tip is not MegaCrit.Sts2.Core.HoverTips.HoverTip hover || hover.Icon != null)
+            {
+                return;
+            }
+            var icon = SafeTexture(() => relic.Icon)
+                ?? SafeTexture(() => relic.BigIcon)
+                ?? SafeTexture(() => relic.IconOutline);
+            if (icon == null)
+            {
+                if (_iconWarned.Add(relic.Id.Entry))
+                {
+                    Log.Warn("[RFThingsCompat] 遗物预测提示取不到图标：" + relic.Id.Entry + "（Icon/BigIcon/IconOutline 均为空）");
+                }
+                return;
+            }
+            var field = typeof(MegaCrit.Sts2.Core.HoverTips.HoverTip)
+                .GetField("<Icon>k__BackingField", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            field?.SetValue(hover, icon);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("[RFThingsCompat] 补遗物图标失败：" + ex.Message);
+        }
+    }
+
+    private static Godot.Texture2D? SafeTexture(Func<Godot.Texture2D?> read)
+    {
+        try
+        {
+            return read();
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private static Type? FactoryType()
@@ -144,6 +191,7 @@ internal static class RfBridge
                 var tip = _relic.Invoke(null, new object?[] { relic }) as MegaCrit.Sts2.Core.HoverTips.IHoverTip;
                 if (tip != null)
                 {
+                    EnsureRelicIcon(tip, relic);
                     return new[] { tip };
                 }
             }
