@@ -21,6 +21,30 @@ internal static partial class PotionPredictions
         Add<PotionModel>(NegentropyTypeName, Negentropy);
         Add<PotionModel>("STS2_Things.Potions.ThingsHearthsideBrew", HearthsideBrew);
         Add<PotionModel>("STS2_Things.Potions.ThingsScaldingDraught", ScaldingDraught);
+        Add<PotionModel>("STS2_Things.Potions.ThingsClarifyingTonic", ClarifyingTonic);
+        // 「星海吧台」调出来的苦艾基特调：4 种配料各一个类，使用后都是抽 4 张
+        Add<PotionModel>("STS2_Things.Potions.ThingsCocktailAbsintheChili", AbsintheCocktail);
+        Add<PotionModel>("STS2_Things.Potions.ThingsCocktailAbsintheIce", AbsintheCocktail);
+        Add<PotionModel>("STS2_Things.Potions.ThingsCocktailAbsintheSugar", AbsintheCocktail);
+        Add<PotionModel>("STS2_Things.Potions.ThingsCocktailAbsintheHoney", AbsintheCocktail);
+    }
+
+    /// <summary>
+    /// 清澄露（ThingsClarifyingTonic 3.1.1）：清掉手牌恶疾、三种虚弱/脆弱/易伤各减 2，
+    /// 最后 <c>DrawWithoutBlockingOnOtherPlayers(Cards=1)</c> 抽 1 张。抽牌不掷骰，直接给牌堆顶那张。
+    /// </summary>
+    private static IEnumerable<IHoverTip> ClarifyingTonic(PotionModel potion)
+    {
+        return PredictDrawnCards(potion);
+    }
+
+    /// <summary>
+    /// 苦艾基特调（ThingsStarlightCocktailBase 的 4 个子类）：基底是苦艾时使用后
+    /// <c>CardPileCmd.Draw(Cards=4)</c>，其余效果（能量/格挡/治疗/力量等）不抽牌，所以牌堆顶顺序可直接给。
+    /// </summary>
+    private static IEnumerable<IHoverTip> AbsintheCocktail(PotionModel potion)
+    {
+        return PredictDrawnCards(potion);
     }
 
     /// <summary>
