@@ -73,6 +73,11 @@ internal static class Registry
     {
         try
         {
+            // 极速模式商店「琐事遗物」：RandomForeseer 只认游戏自带条目，这里单独补
+            if (BlitzTriviaRelicPrediction.TryBuild(owner, out var blitzTips))
+            {
+                return blitzTips;
+            }
             switch (owner)
             {
                 case NEventOptionButton button when button.Option != null:
