@@ -23,6 +23,7 @@ internal static class RfBridge
     private static MethodInfo? _cardBundle;
     private static Type? _bundleKindType;
     private static readonly System.Collections.Generic.HashSet<string> _iconWarned = new(StringComparer.Ordinal);
+    private static readonly System.Collections.Generic.HashSet<string> _iconPatched = new(StringComparer.Ordinal);
     private static MethodInfo? _potion;
     private static MethodInfo? _relic;
 
@@ -39,36 +40,84 @@ internal static class RfBridge
 
     /// <summary>
     /// 补遗物图标。RandomForeseer 生成遗物预测提示时取的是 <c>relic.Icon</c>（atlas 小图），
-    /// 尖塔琐事的遗物走的是 mod pck 里的 atlas sprite，某些情况下拿到 null，提示框就会只剩文字。
-    /// 这里按 Icon → BigIcon → IconOutline 依次兜底；都拿不到时只记一次日志，方便定位。
+    /// 尖塔琐事的遗物走 mod pck 里的 atlas sprite，取不到时提示框就只剩文字。
+    /// 注意 <c>HoverTip</c> 是 <c>record struct</c>：提示以 IHoverTip 装箱传递，
+    /// 必须把字段写回**装箱实例**（FieldInfo.SetValue(boxedTip, ...)），拆箱改副本是无效的。
+    /// 取图顺序：Icon → BigIcon → IconOutline → 直接 ResourceLoader 读若干候选路径。
     /// </summary>
     private static void EnsureRelicIcon(MegaCrit.Sts2.Core.HoverTips.IHoverTip tip, MegaCrit.Sts2.Core.Models.RelicModel relic)
     {
         try
         {
-            if (tip is not MegaCrit.Sts2.Core.HoverTips.HoverTip hover || hover.Icon != null)
+            var field = typeof(MegaCrit.Sts2.Core.HoverTips.HoverTip)
+                .GetField("<Icon>k__BackingField", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (field == null)
+            {
+                return;
+            }
+            if (field.GetValue(tip) is Godot.Texture2D)
             {
                 return;
             }
             var icon = SafeTexture(() => relic.Icon)
                 ?? SafeTexture(() => relic.BigIcon)
-                ?? SafeTexture(() => relic.IconOutline);
+                ?? SafeTexture(() => relic.IconOutline)
+                ?? LoadRelicTexture(relic.Id.Entry);
             if (icon == null)
             {
                 if (_iconWarned.Add(relic.Id.Entry))
                 {
-                    Log.Warn("[RFThingsCompat] 遗物预测提示取不到图标：" + relic.Id.Entry + "（Icon/BigIcon/IconOutline 均为空）");
+                    Log.Warn("[RFThingsCompat] 遗物预测提示取不到图标：" + relic.Id.Entry + "（Icon/BigIcon/IconOutline/候选路径均为空）");
                 }
                 return;
             }
-            var field = typeof(MegaCrit.Sts2.Core.HoverTips.HoverTip)
-                .GetField("<Icon>k__BackingField", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            field?.SetValue(hover, icon);
+            // 装箱值类型：直接对装箱实例写字段才会生效
+            field.SetValue(tip, icon);
+            if (_iconPatched.Add(relic.Id.Entry))
+            {
+                Log.Info("[RFThingsCompat] 已补遗物预测图标：" + relic.Id.Entry);
+            }
         }
         catch (Exception ex)
         {
             Log.Warn("[RFThingsCompat] 补遗物图标失败：" + ex.Message);
         }
+    }
+
+    /// <summary>按若干可能路径直接读贴图（mod 资源挂载方式不同，多试几个）。</summary>
+    private static Godot.Texture2D? LoadRelicTexture(string entry)
+    {
+        var id = (entry ?? string.Empty).ToLowerInvariant();
+        if (id.Length == 0)
+        {
+            return null;
+        }
+        string[] candidates =
+        {
+            "res://images/atlases/relic_atlas.sprites/" + id + ".tres",
+            "res://images/relics/" + id + "_packed.png",
+            "res://images/relics/" + id + ".png",
+            "res://images/atlases/relic_outline_atlas.sprites/" + id + ".tres"
+        };
+        foreach (var path in candidates)
+        {
+            try
+            {
+                if (!Godot.ResourceLoader.Exists(path))
+                {
+                    continue;
+                }
+                var loaded = Godot.ResourceLoader.Load<Godot.Texture2D>(path, null, Godot.ResourceLoader.CacheMode.Reuse);
+                if (loaded != null)
+                {
+                    return loaded;
+                }
+            }
+            catch
+            {
+            }
+        }
+        return null;
     }
 
     private static Godot.Texture2D? SafeTexture(Func<Godot.Texture2D?> read)
