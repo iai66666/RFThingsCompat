@@ -2,7 +2,7 @@
 
 中文 | [English](README.en.md)
 
-目前已适配[尖塔：琐事（STS2_Things）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944)**3.0.0**版本
+目前已适配[尖塔：琐事（STS2_Things）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944)**3.1.1**版本
 
 把 [RandomForeseer（随机数预测）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747531952) 的"预知随机结果"能力，
 接到 [尖塔：琐事（STS2_Things）](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944) 新增的卡牌、药水、事件与小游戏上。
@@ -13,9 +13,10 @@ steam：https://steamcommunity.com/sharedfiles/filedetails/?id=3850105158
 > 代码AI成分100%，包括本md的大部分在内都由ai编写，我只负责了测试、纠错、提供实现思路，可能会有很多冗余问题。
 
 - 目前仅支持游戏版本：**0.114.0**（public beta）
-- 本模组版本：**0.2.1**
+- 本模组版本：**0.2.2**
 - 依赖：RandomForeseer ≥ 0.18.2、STS2_Things ≥ 3.1.1
 - 纯 DLL 模组（无 pck）
+- 发布与下载：[GitHub Releases](https://github.com/iai66666/RFThingsCompat/releases)
 
 ## 做了什么？
 

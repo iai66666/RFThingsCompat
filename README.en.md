@@ -2,7 +2,7 @@
 
 [中文](README.md) | English
 
-Currently adapted to [尖塔：琐事 (STS2_Things)](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944) **3.0.0**.
+Currently adapted to [尖塔：琐事 (STS2_Things)](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944) **3.1.1**.
 
 Bridges the "foresee the random outcome" capability of [RandomForeseer](https://steamcommunity.com/sharedfiles/filedetails/?id=3747531952)
 into the cards, potions, events and mini-games added by [尖塔：琐事 (STS2_Things)](https://steamcommunity.com/sharedfiles/filedetails/?id=3747607944).
@@ -16,9 +16,10 @@ Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=385010515
 > the approach. Expect some leftover redundancy.
 
 - Supported game version: **0.114.0** (public beta)
-- Mod version: **0.2.1**
+- Mod version: **0.2.2**
 - Requires: RandomForeseer ≥ 0.18.2, STS2_Things ≥ 3.1.1
 - DLL-only mod (no pck)
+- Releases: [GitHub Releases](https://github.com/iai66666/RFThingsCompat/releases)
 
 ## What it does
 
