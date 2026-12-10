@@ -35,3 +35,6 @@ steam_readme_en.md
 
 # 本地 Godot 导入标记（远端没有，不提交）
 Scripts/.gdignore
+
+# 本地打包产物
+release-assets/

@@ -17,7 +17,7 @@ Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=385010515
 
 - Supported game version: **0.114.0** (public beta)
 - Mod version: **0.2.1**
-- Requires: RandomForeseer ≥ 0.17.1, STS2_Things ≥ 3.0.0
+- Requires: RandomForeseer ≥ 0.18.2, STS2_Things ≥ 3.1.1
 - DLL-only mod (no pck)
 
 ## What it does
