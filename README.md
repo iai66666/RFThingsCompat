@@ -14,7 +14,7 @@ steam：https://steamcommunity.com/sharedfiles/filedetails/?id=3850105158
 
 - 目前仅支持游戏版本：**0.114.0**（public beta）
 - 本模组版本：**0.2.1**
-- 依赖：RandomForeseer ≥ 0.17.1、STS2_Things ≥ 3.0.0
+- 依赖：RandomForeseer ≥ 0.17.1、STS2_Things ≥ 3.1.1
 - 纯 DLL 模组（无 pck）
 
 ## 做了什么？
