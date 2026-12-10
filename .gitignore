@@ -24,8 +24,14 @@ mono_crash.*.json
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
 
-
 # .NET 编译产物与 IDE 工程文件（不追踪）
 bin/
 obj/
 .idea/
+
+# steam版本的readme
+steam_readme.md
+steam_readme_en.md
+
+# 本地 Godot 导入标记（远端没有，不提交）
+Scripts/.gdignore
