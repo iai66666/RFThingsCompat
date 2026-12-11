@@ -26,6 +26,84 @@ internal static partial class CardPredictions
         Add<CardModel>("STS2_Things.Cards.ThingsTidalDrenchCard", TidalDrench);
         Add<CardModel>("STS2_Things.Cards.ThingsPhilosopherStoneCard", PhilosopherStone);
         Add<CardModel>("STS2_Things.Cards.ThingsBountyNotice", BountyNotice);
+        Add<CardModel>("STS2_Things.Cards.ThingsGeneReprogramming", GeneReprogramming);
+    }
+
+    /// <summary>
+    /// 基因重编程（ThingsGeneReprogramming 3.2.0）：把手牌/抽牌堆/弃牌堆里的**状态牌**全部变换成
+    /// 角色卡池里的随机**普通**牌（卡池为空时退回故障机器人的普通牌池），
+    /// 生成数量等于状态牌数量，随机流是 <c>RunState.Rng.CombatCardGeneration</c>（CardFactory.GetForCombat 每次抽一张）。
+    /// 变出来的牌会被设为本次战斗费用 0 并带消耗；本牌已升级时还会升级。
+    /// 这里直接调用游戏自己的 CardFactory.GetForCombat + 克隆随机流，结果与实战一致。
+    /// </summary>
+    private static IEnumerable<IHoverTip> GeneReprogramming(CardModel card)
+    {
+        try
+        {
+            var player = card.Owner;
+            if (player?.RunState == null)
+            {
+                return Enumerable.Empty<IHoverTip>();
+            }
+            var statuses = new List<CardModel>();
+            foreach (var pileType in new[] { PileType.Hand, PileType.Draw, PileType.Discard })
+            {
+                var pile = pileType.GetPile(player);
+                if (pile == null)
+                {
+                    continue;
+                }
+                statuses.AddRange(pile.Cards.Where(other =>
+                    other != null && !other.HasBeenRemovedFromState && other.IsTransformable && other.Type == CardType.Status));
+            }
+            if (statuses.Count == 0)
+            {
+                return Enumerable.Empty<IHoverTip>();
+            }
+
+            var pool = player.Character.CardPool
+                .GetUnlockedCards(player.UnlockState, player.RunState.CardMultiplayerConstraint)
+                .Where(candidate => candidate.Rarity == CardRarity.Common)
+                .ToList();
+            if (pool.Count == 0)
+            {
+                pool = MegaCrit.Sts2.Core.Models.ModelDb.CardPool<MegaCrit.Sts2.Core.Models.CardPools.DefectCardPool>()
+                    .GetUnlockedCards(player.UnlockState, player.RunState.CardMultiplayerConstraint)
+                    .Where(candidate => candidate.Rarity == CardRarity.Common)
+                    .ToList();
+            }
+            if (pool.Count == 0)
+            {
+                return Enumerable.Empty<IHoverTip>();
+            }
+
+            var rng = RngTools.Clone(player.RunState.Rng.CombatCardGeneration);
+            if (rng == null)
+            {
+                return Enumerable.Empty<IHoverTip>();
+            }
+            var generated = MegaCrit.Sts2.Core.Factories.CardFactory
+                .GetForCombat(player, pool, statuses.Count, rng)
+                .Where(created => created != null)
+                .ToList();
+            if (generated.Count == 0)
+            {
+                return Enumerable.Empty<IHoverTip>();
+            }
+            var upgradeResults = card.IsUpgraded;
+            var tips = new List<IHoverTip>();
+            foreach (var created in generated)
+            {
+                tips.Add(upgradeResults && created.IsUpgradable
+                    ? HoverTipFactory.FromCard(created, true)
+                    : HoverTipFactory.FromCard(created));
+            }
+            return tips;
+        }
+        catch
+        {
+            return Enumerable.Empty<IHoverTip>();
+        }
     }
 
     /// <summary>

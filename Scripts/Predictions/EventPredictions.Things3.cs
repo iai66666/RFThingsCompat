@@ -666,11 +666,10 @@ internal static partial class EventPredictions
                 return Enumerable.Empty<IHoverTip>();
             }
             var runState = model.Owner.RunState;
-            var row = runState.CurrentMapCoord?.row ?? 0;
-            var col = runState.CurrentMapCoord?.col ?? 0;
-            var rng = new MegaCrit.Sts2.Core.Random.Rng(runState.Rng.Seed,
-                $"bitter_quarrel_slip_{runState.CurrentActIndex}_{runState.TotalFloor}_{row}_{col}");
-            var ambush = rng.NextInt(100) < 30;
+            // 优先调用尖塔琐事自己的 RollTwigSnap（3.2.0 仍是同一公式），拿不到时按同式复算
+            var ambush = Reflect.CallStatic(model.GetType(), "RollTwigSnap", runState) is bool twigSnapped
+                ? twigSnapped
+                : RollTwigSnapLocally(runState);
             return TextNote.Create(
                 ambush ? "THINGS_BITTER_QUARREL_SLIP_AMBUSH" : "THINGS_BITTER_QUARREL_SLIP_CLEAN",
                 ambush ? "会被树枝绊住：拿完金币后进入伏击战。" : "能干净脱身：只拿金币，不进入战斗。");
@@ -679,6 +678,15 @@ internal static partial class EventPredictions
         {
             return Enumerable.Empty<IHoverTip>();
         }
+    }
+
+    private static bool RollTwigSnapLocally(MegaCrit.Sts2.Core.Runs.IRunState runState)
+    {
+        var row = runState.CurrentMapCoord?.row ?? 0;
+        var col = runState.CurrentMapCoord?.col ?? 0;
+        var rng = new MegaCrit.Sts2.Core.Random.Rng(runState.Rng.Seed,
+            $"bitter_quarrel_slip_{runState.CurrentActIndex}_{runState.TotalFloor}_{row}_{col}");
+        return rng.NextInt(100) < 30;
     }
 
     /// <summary>
